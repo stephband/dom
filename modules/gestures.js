@@ -42,7 +42,7 @@ import overload from 'fn/overload.js';
 import Stream   from 'fn/stream/stream.js';
 import px       from './parse-length.js';
 
-const A      = Array.prototype;
+
 const assign = Object.assign;
 
 const userSelect = 'webkitUserSelect' in document.body.style ?
@@ -215,7 +215,7 @@ assign(PointerStream.prototype, {
 /* Pointerdown handler */
 
 function isIgnoreTag(e) {
-    var tag = e.target.tagName;
+    const tag = e.target.tagName;
     return tag && (!!config.ignoreTags[tag.toLowerCase()] || e.target.draggable);
 }
 
@@ -247,7 +247,7 @@ class Gestures extends Stream {
         // Copy event to keep the true target around, as target is mutated on
         // the event if it passes through a shadow boundary after being handled
         // here, causing a rare but very gnarly bug hunt.
-        var event = {
+        const event = {
             type:          e.type,
             target:        e.target,
             currentTarget: e.currentTarget,

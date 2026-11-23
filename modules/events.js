@@ -62,8 +62,8 @@ events(type, element, initial)
 ```
 **/
 
-import cache  from 'fn/cache.js';
-import Stream from 'fn/stream/stream.js';
+import cache      from 'fn/cache.js';
+import ColdStream from 'fn/stream/cold-stream.js';
 
 const assign  = Object.assign;
 const rspaces = /\s+/;
@@ -95,7 +95,7 @@ function unlisten(listener, type) {
     return listener;
 }
 
-class Events extends Stream {
+class Events extends ColdStream {
     constructor(type, options, node, initialEvent) {
         super();
 
@@ -134,7 +134,7 @@ class Events extends Stream {
             e.selectedTarget = selectedTarget;
         }
 
-        Stream.push(this, e);
+        ColdStream.push(this, e);
     }
 
     start() {

@@ -37,10 +37,10 @@ thinks you are trying to perform some native pan or scroll
 ([MDN touch-action](https://developer.mozilla.org/en-US/docs/Web/CSS/touch-action))
 */
 
-import get      from 'fn/get.js';
-import overload from 'fn/overload.js';
-import Stream   from 'fn/stream/stream.js';
-import px       from './parse-length.js';
+import get        from 'fn/get.js';
+import overload   from 'fn/overload.js';
+import ColdStream from 'fn/stream/cold-stream.js';
+import px         from './parse-length.js';
 
 
 const assign = Object.assign;
@@ -77,7 +77,7 @@ function distanceThreshold(distance, x, y) {
     return (x * x + y * y) >= (distance * distance);
 }
 
-class PointerStream extends Stream {
+class PointerStream extends ColdStream {
     constructor(stream, target, e, options) {
         super();
 
@@ -121,12 +121,12 @@ class PointerStream extends Stream {
         this.target.setPointerCapture(this.pointerId);
 
         // Push this pointer stream to gestures
-        Stream.push(this.stream, this);
+        ColdStream.push(this.stream, this);
     }
 
     start() {
         // Empty buffer into stream
-        while(this.buffer.length) Stream.push(this, this.buffer.shift());
+        while(this.buffer.length) ColdStream.push(this, this.buffer.shift());
 
         // Remove buffer
         this.buffer = undefined;
@@ -147,7 +147,7 @@ class PointerStream extends Stream {
             delete store[this.pointerId];
         }
 
-        return Stream.stop(this);
+        return ColdStream.stop(this);
     }
 }
 
@@ -164,7 +164,7 @@ assign(PointerStream.prototype, {
             if (this.buffer) this.buffer.push(e);
 
             // We are actively observing
-            else Stream.push(this, e);
+            else ColdStream.push(this, e);
 
             // Not yet pushed to gestures
             if (!this.isGesture) {
@@ -187,7 +187,7 @@ assign(PointerStream.prototype, {
             if (this.buffer) this.buffer.push(e);
 
             // We are actively observing
-            else Stream.push(this, e);
+            else ColdStream.push(this, e);
 
             this.target.releasePointerCapture(this.pointerId);
             this.stop();
@@ -219,7 +219,7 @@ function isIgnoreTag(e) {
     return tag && (!!config.ignoreTags[tag.toLowerCase()] || e.target.draggable);
 }
 
-class Gestures extends Stream {
+class Gestures extends ColdStream {
     constructor(node, options) {
         super();
 
@@ -268,7 +268,7 @@ class Gestures extends Stream {
     // Stop the gestures stream
     stop() {
         this.node.removeEventListener('pointerdown', this);
-        return Stream.stop(this);
+        return ColdStream.stop(this);
     }
 }
 
